@@ -72,10 +72,14 @@ bool xmrig::Pools::isEqual(const Pools &other) const
 
 int xmrig::Pools::donateLevel() const
 {
-#   ifdef XMRIG_FEATURE_BENCHMARK
-    return benchSize() || (m_benchmark && !m_benchmark->id().isEmpty()) ? 0 : m_donateLevel;
+#   ifdef XMRIG_NO_DONATE
+    return 0;
 #   else
+#       ifdef XMRIG_FEATURE_BENCHMARK
+    return benchSize() || (m_benchmark && !m_benchmark->id().isEmpty()) ? 0 : m_donateLevel;
+#       else
     return m_donateLevel;
+#       endif
 #   endif
 }
 
@@ -217,9 +221,15 @@ void xmrig::Pools::toJSON(rapidjson::Value &out, rapidjson::Document &doc) const
 
 void xmrig::Pools::setDonateLevel(int level)
 {
+#   ifdef XMRIG_NO_DONATE
+    m_donateLevel = 0;
+    (void)level;
+    return;
+#   else
     if (level >= kMinimumDonateLevel && level <= 99) {
         m_donateLevel = level;
     }
+#   endif
 }
 
 
